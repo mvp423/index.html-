@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>"MVPG AI Search</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: #fff;
+            color: #202124;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+        
+        header {
+            display: flex;
+            justify-content: flex-end;
+            padding: 15px 20px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #5f6368;
+            font-size: 14px;
+        }
+        
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+        }
+        
+        .logo {
+            font-size: 90px;
+            font-weight: 400;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #4285f4, #34a853, #fbbc05, #ea4335);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+        }
+        
+        .logo span:nth-child(1) { color: #4285f4; }
+        .logo span:nth-child(2) { color: #ea4335; }
+        .logo span:nth-child(3) { color: #fbbc05; }
+        .logo span:nth-child(4) { color: #4285f4; }
+        .logo span:nth-child(5) { color: #34a853; }
+        .logo span:nth-child(6) { color: #ea4335; }
+        
+        .ai-badge {
+            position: absolute;
+            top: 0;
+            right: -40px;
+            font-size: 16px;
+            background: #f1f3f4;
+            color: #5f6368;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .search-container {
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 16px 50px;
+            border-radius: 24px;
+            border: 1px solid #dfe1e5;
+            font-size: 16px;
+            outline: none;
+            box-shadow: 0 1px 6px rgba(32, 33, 36, 0.1);
+        }
+        
+        .search-box:hover, .search-box:focus {
+            box-shadow: 0 1px 8px rgba(32, 33, 36, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa0a6;
+        }
+        
+        .voice-search {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4285f4;
+            cursor: pointer;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .search-btn, .ai-btn {
+            background: #f8f9fa;
+            border: 1px solid #f8f9fa;
+            border-radius: 4px;
+            color: #3c4043;
+            padding: 10px 18px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .search-btn:hover, .ai-btn:hover {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #dadce0;
+        }
+        
+        .ai-btn {
+            background: #4285f4;
+            color: BLACK;
+            font-weight: 500;
+        }
+        
+        .output-section {
+            width: 100%;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+            box-shadow: 0 1px 6px rgba(32, 33, 36, 0.1);
+        }
+        
+        .output-placeholder {
+            color: #5f6368;
+            text-align: center;
+            padding: 40px;
+            font-size: 15px;
+        }
+        
+        .output-content {
+            line-height: 1.6;
+        }
+        
+        .output-content h3 {
+            margin-bottom: 15px;
+            color: #202124;
+        }
+        
+        .output-content p {
+            margin-bottom: 15px;
+            color: #3c4043;
+        }
+        
+        .mic-pulse {
+            display: none;
+            width: 26px;
+            height: 26px;
+            background: #000000
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(0.9);
+                box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.7);
+            }
+            
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(66, 133, 244, 0);
+            }
+            
+            100% {
+                transform: scale(0.9);
+                box-shadow: 0 0 0 0 rgba(66, 133, 244, 0);
+            }
+        }
+        
+        .api-status {
+            font-size: 12px;
+            color: #34a853;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        footer {
+            background: #f2f2f2;
+            padding: 15px 20px;
+            border-top: 1px solid #dadce0;
+            color: #5f6368;
+            font-size: 14px;
+            margin-top: auto;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .footer-links a {
+            color: #5f6368;
+            text-decoration: none;
+        }
+        
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 60px;
+            }
+            
+            .search-box {
+                padding: 14px 45px;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-links">
+            <a href="#">Gmail</a>
+            <a href="#">Images</a>
+            <a href="#"><i class="fas fa-th"></i></a>
+            <a href="#"><img src="https://via.placeholder.com/32" style="border-radius: 50%;" alt="Profile"></a>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="main-content">
+            <div class="logo">
+                MVP<span>A</span><span>I</span><span>S</span><span>e</span><span>a</span><span>r</span><span>c</span><span>h</span>
+                <span class="ai-badge">AI</span>
+            </div>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-box" id="search-input" placeholder="Ask me anything...">
+                <div class="mic-pulse" id="mic-pulse"></div>
+                <i class="fas fa-microphone voice-search" id="voice-search"></i>
+            </div>
+            
+            <div class="buttons">
+                <button class="search-btn">Google Search</button>
+                <button class="ai-btn" id="ai-search">MVP AI Search</button>
+            </div>
+            
+            <div class="api-status">
+                <i class="fas fa-check-circle"></i> Gemini API connected successfully
+            </div>
+            
+            <div class="output-section">
+                <div id="output">
+                    <div class="output-placeholder">
+                        <p>Your AI-powered search results will appear here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="footer-content">
+            <div>United States</div>
+            <div class="footer-links">
+                <a href="#">Help</a>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('search-input');
+            const voiceSearchBtn = document.getElementById('voice-search');
+            const micPulse = document.getElementById('mic-pulse');
+            const aiSearchBtn = document.getElementById('ai-search');
+            const outputDiv = document.getElementById('output');
+            
+            // Your Gemini API key
+            const API_KEY = 'AIzaSyANg-H0f9Q_bWMbreUDdz3EjJYlBv6yni0';
+            const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+            
+            // Check if browser supports Speech Recognition
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            let recognition = null;
+            
+            if (SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    searchInput.value = transcript;
+                    micPulse.style.display = 'none';
+                    voiceSearchBtn.style.display = 'block';
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error', event.error);
+                    micPulse.style.display = 'none';
+                    voiceSearchBtn.style.display = 'block';
+                    outputDiv.innerHTML = `<div class="output-content"><p>Error with voice recognition: ${event.error}</p></div>`;
+                };
+                
+                recognition.onend = function() {
+                    micPulse.style.display = 'none';
+                    voiceSearchBtn.style.display = 'block';
+                };
+            } else {
+                voiceSearchBtn.style.display = 'none';
+            }
+            
+            // Voice search event
+            voiceSearchBtn.addEventListener('click', function() {
+                if (recognition) {
+                    recognition.start();
+                    voiceSearchBtn.style.display = 'none';
+                    micPulse.style.display = 'block';
+                } else {
+                    outputDiv.innerHTML = `<div class="output-content"><p>Speech recognition is not supported in your browser. Try Chrome or Edge.</p></div>`;
+                }
+            });
+            
+            // AI Search event
+            aiSearchBtn.addEventListener('click', async function() {
+                const prompt = searchInput.value.trim();
+                
+                if (!prompt) {
+                    outputDiv.innerHTML = `<div class="output-content"><p>Please enter a question or prompt first.</p></div>`;
+                    return;
+                }
+                
+                // Show loading state
+                outputDiv.innerHTML = `
+                    <div class="output-content">
+                        <h3>Searching with MVP AI...</h3>
+                        <p>Your query: "${prompt}"</p>
+                        <p><i class="fas fa-circle-notch fa-spin"></i> Processing...</p>
+                    </div>
+                `;
+                
+                try {
+                    const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            contents: [
+                                {
+                                    parts: [
+                                        {
+                                            text: prompt
+                                        }
+                                    ]
+                                }
+                            ]
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`API request failed with status ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // Extract the generated text from the response
+                    const generatedText = data.candidates[0].content.parts[0].text;
+                    
+                    // Display the result
+                    outputDiv.innerHTML = `
+                        <div class="output-content">
+                            <h3>Gemini AI Response:</h3>
+                            <p><strong>Your query:</strong> "${prompt}"</p>
+                            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #dadce0;">
+                                ${generatedText.replace(/\n/g, '<br>')}
+                            </div>
+                            <div style="margin-top: 20px; color: #5f6368; font-size: 14px;">
+                                <i class="fas fa-info-circle"></i> Powered by Google Gemini 2.0 Flash API
+                            </div>
+                        </div>
+                    `;
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    outputDiv.innerHTML = `
+                        <div class="output-content">
+                            <h3>Error:</h3>
+                            <p>Failed to generate response. Please check your API key and try again.</p>
+                            <p>Error details: ${error.message}</p>
+                        </div>
+                    `;
+                }
+            });
+            
+            // Allow pressing Enter to search
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    aiSearchBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
